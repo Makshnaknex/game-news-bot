@@ -2,6 +2,7 @@ name: Игровые новости
 
 on:
   schedule:
+    - cron: '*/10 * * * *'
     - cron: '17 */3 * * *'
   workflow_dispatch:
     inputs:
@@ -9,14 +10,12 @@ on:
         description: Режим запуска
         type: choice
         required: true
-        default: demo
+        default: review-collect
         options:
+          - review-collect
+          - review-poll
           - demo
           - check-feeds
-          - model-test
-          - dry-run
-          - telegram-test
-          - publish
 
 permissions:
   contents: write
@@ -29,47 +28,34 @@ jobs:
   news:
     if: >-
       toJSON(github.event.repository.private) == 'false' &&
-      github.ref == format('refs/heads/{0}', github.event.repository.default_branch) &&
-      (github.event_name == 'workflow_dispatch' || vars.PUBLISH_ENABLED == 'true')
+      github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
     runs-on: ubuntu-24.04
     timeout-minutes: 8
     env:
-      BOT_MODE: ${{ github.event_name == 'schedule' && 'publish' || inputs.mode }}
       PYTHONUTF8: '1'
       PYTHONDONTWRITEBYTECODE: '1'
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           ref: ${{ github.event.repository.default_branch }}
           persist-credentials: true
       - name: Офлайн-проверка
-        if: env.BOT_MODE == 'demo'
-        run: |
-          python3 -m unittest discover -s tests -v
-          python3 -m newsbot
-      - name: Проверить доступность RSS
-        if: env.BOT_MODE == 'check-feeds'
+        if: github.event_name == 'workflow_dispatch' && inputs.mode == 'demo'
+        run: python3 -m unittest discover -s tests -v
+      - name: Проверка RSS
+        if: github.event_name == 'workflow_dispatch' && inputs.mode == 'check-feeds'
         run: python3 -m newsbot --mode check-feeds
-      - name: Проверить бесплатную модель или получить черновик
-        if: env.BOT_MODE == 'model-test' || env.BOT_MODE == 'dry-run'
+      - name: Проверить решения и подготовить черновики
+        if: >-
+          vars.REVIEW_ENABLED == 'true' &&
+          (github.event_name == 'schedule' ||
+           inputs.mode == 'review-poll' || inputs.mode == 'review-collect')
         env:
           BOT_STATE_PUSH_REF: ${{ github.ref }}
-          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
-        run: python3 -m newsbot --state state/bot.json --mode "$BOT_MODE"
-      - name: Отправить служебное сообщение в закрытый канал
-        if: env.BOT_MODE == 'telegram-test'
-        env:
-          TEST_TELEGRAM_BOT_TOKEN: ${{ secrets.TEST_TELEGRAM_BOT_TOKEN }}
-          TEST_TELEGRAM_CHAT_ID: ${{ secrets.TEST_TELEGRAM_CHAT_ID }}
-          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-        run: python3 -m newsbot --mode telegram-test
-      - name: Опубликовать проверенные черновики
-        if: env.BOT_MODE == 'publish'
-        env:
-          BOT_STATE_PUSH_REF: ${{ github.ref }}
-          PUBLISH_ENABLED: ${{ vars.PUBLISH_ENABLED }}
+          REVIEW_ENABLED: ${{ vars.REVIEW_ENABLED }}
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-          TEST_TELEGRAM_CHAT_ID: ${{ secrets.TEST_TELEGRAM_CHAT_ID }}
-        run: python3 -m newsbot --state state/bot.json --mode publish
+          TELEGRAM_ADMIN_ID: ${{ secrets.TELEGRAM_ADMIN_ID }}
+          NEWS_MODE: ${{ github.event_name == 'schedule' && (github.event.schedule == '17 */3 * * *' && 'review-collect' || 'review-poll') || inputs.mode }}
+        run: python3 -m newsbot --state state/bot.json --mode "$NEWS_MODE"
