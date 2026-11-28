@@ -8,7 +8,19 @@
   "last_model": 1795829647889,
   "last_post": 1795826610172,
   "offset": 476863631,
-  "reviews": {},
+  "reviews": {
+    "58d8335fd3c75ade7860": {
+      "day": "2026-11-28",
+      "has_media": true,
+      "keys": [
+        "58d8335fd3c75ade7860581fd0f01f900d1a035332ef73117af10de181e07bcb",
+        "ffc340a3c8ac7ec1b806651ab4ad4914191112111ad96c1c3ac28f0eb8dc91a6",
+        "c8553ffcf74e007eaec379ba19066aa3b5c22812fcbeb58c89864415dacb33fb"
+      ],
+      "message_id": 2,
+      "status": "ready"
+    }
+  },
   "seen": {
     "0cc789d330d03d488372b6aefd2c7da33a5721918fc9f41e1400e8a5a51fdb3b": [
       "2026-11-28",
