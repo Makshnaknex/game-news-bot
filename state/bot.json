@@ -7,6 +7,19 @@
   },
   "last_model": 1795826591802,
   "last_post": 0,
-  "seen": {},
+  "seen": {
+    "0cc789d330d03d488372b6aefd2c7da33a5721918fc9f41e1400e8a5a51fdb3b": [
+      "2026-11-28",
+      "filtered"
+    ],
+    "95604fd8b5d3f21027861434d5d44f852cd4ce6097b79325085d3d0c34d7008a": [
+      "2026-11-28",
+      "filtered"
+    ],
+    "e801efae2c1482e33a369d1b95d50f109dc601215e5f6bb95f256f31e8e0ab74": [
+      "2026-11-28",
+      "filtered"
+    ]
+  },
   "version": 1
 }
