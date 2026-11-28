@@ -4,23 +4,31 @@
     "name": "StopGame",
     "url": "https://rss.stopgame.ru/rss_news.xml",
     "article_hosts": ["stopgame.ru", "www.stopgame.ru"],
-    "enabled": false,
-    "permission": ""
+    "enabled": true,
+    "permission": "Разрешение пользователя как автора сайта"
   },
   {
     "id": "goha",
     "name": "GoHa.Ru",
     "url": "https://www.goha.ru/rss/news",
     "article_hosts": ["goha.ru", "www.goha.ru"],
-    "enabled": false,
-    "permission": ""
+    "enabled": true,
+    "permission": "Разрешение пользователя как автора сайта"
   },
   {
     "id": "gamingonlinux",
     "name": "GamingOnLinux",
     "url": "https://www.gamingonlinux.com/article_rss.php?newsonly",
     "article_hosts": ["gamingonlinux.com", "www.gamingonlinux.com"],
-    "enabled": false,
-    "permission": ""
+    "enabled": true,
+    "permission": "Разрешение пользователя как автора сайта"
+  },
+  {
+    "id": "mmo13",
+    "name": "MMO13",
+    "url": "https://mmo13.ru/rss/rss.xml",
+    "article_hosts": ["mmo13.ru", "www.mmo13.ru"],
+    "enabled": true,
+    "permission": "https://mmo13.ru/s/rulesuseofmaterials"
   }
 ]
