@@ -70,6 +70,11 @@ def validate_draft(content, article):
     title, body = normalize(draft["title"]), normalize(draft["body"])
     if not 8 <= len(title) <= 120 or not 35 <= len(body) <= 420:
         raise InvalidDraft("модель нарушила ограничения длины")
+    title_words = re.findall(r"[^\W_]+", title.casefold())
+    body_words = re.findall(r"[^\W_]+", body.casefold())
+    title_phrases = {tuple(title_words[i:i + 3]) for i in range(len(title_words) - 2)}
+    if any(tuple(body_words[i:i + 3]) in title_phrases for i in range(len(body_words) - 2)):
+        raise InvalidDraft("текст повторяет фразу из заголовка")
     if any(URL_OR_MENTION.search(field) or INJECTION.search(field)
            or not re.search(r"[а-яё]{2,}", field, re.I) for field in (title, body)):
         raise InvalidDraft("модель вернула посторонние данные")
