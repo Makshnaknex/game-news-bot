@@ -109,9 +109,8 @@ class Groq:
 
 def render_post(article, draft):
     title, body = (html.escape(part) for part in draft)
-    source = html.escape(article.source.name)
-    link = html.escape(article.url, quote=True)
-    return f'<b>{title}</b>\n\n{body}\n\nИсточник — <a href="{link}">{source}</a>'
+    return (f'<b>{title}</b>\n\n{body}\n\n'
+            '<a href="https://t.me/TheGamingRubicon">🕹 Игровой Рубикон. Подписаться</a>')
 
 
 def validate_chat_id(value):
