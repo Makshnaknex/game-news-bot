@@ -2,11 +2,11 @@
   "days": {
     "2026-11-28": {
       "model": 19,
-      "post": 3
+      "post": 4
     }
   },
   "last_model": 1795832513188,
-  "last_post": 1795832493907,
+  "last_post": 1795833398903,
   "offset": 476863648,
   "reviews": {
     "116ec920f5b01151698a": {
@@ -62,7 +62,7 @@
         "c0d221d776ce2e69ec1c919d3eb570cbe7bb91c7c447d423c6071b2ca66493ed"
       ],
       "message_id": 5,
-      "status": "ready"
+      "status": "publishing"
     }
   },
   "seen": {
