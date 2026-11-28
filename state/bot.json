@@ -1,6 +1,11 @@
 {
-  "days": {},
-  "last_model": 0,
+  "days": {
+    "2026-11-28": {
+      "model": 1,
+      "post": 0
+    }
+  },
+  "last_model": 1795826591802,
   "last_post": 0,
   "seen": {},
   "version": 1
