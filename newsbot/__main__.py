@@ -10,6 +10,7 @@ from pathlib import Path
 
 from .feeds import Feed, FeedError, fetch_feed, load_feeds, parse_feed
 from .net import ServiceError
+from .moderation import collect_previews, process_updates
 from .services import (DEFAULT_MODEL, InvalidDraft, Groq, PricingError, Telegram,
                        render_post, validate_chat_id)
 from .state import State, StateError, state_lock
@@ -160,8 +161,27 @@ def execute(args):
     if mode in {"chat-id", "telegram-test"}:
         diagnostic_telegram(args)
         return
-    if mode == "publish" and os.environ.get("PUBLISH_ENABLED", "").lower() != "true":
-        raise ValueError("Публикация выключена. Включите PUBLISH_ENABLED после проверки.")
+    if mode == "publish":
+        raise ValueError("Прямая публикация отключена. Используйте утверждение в личном чате.")
+    if mode in {"review-poll", "review-collect"}:
+        if os.environ.get("REVIEW_ENABLED", "").lower() != "true":
+            raise ValueError("Режим утверждения выключен")
+        admin = required("TELEGRAM_ADMIN_ID")
+        if not re.fullmatch(r"[1-9][0-9]{4,15}", admin):
+            raise ValueError("TELEGRAM_ADMIN_ID должен быть числовым ID пользователя")
+        admin_id = int(admin)
+        channel_id = validate_chat_id(required("TELEGRAM_CHAT_ID"))
+        telegram = Telegram(required("TELEGRAM_BOT_TOKEN"))
+        with state_lock(args.state):
+            state = State(args.state, os.environ.get("BOT_STATE_PUSH_REF", ""))
+            process_updates(telegram, state, admin_id, channel_id)
+            if mode == "review-collect":
+                feeds = [feed for feed in load_feeds(args.feeds) if feed.enabled]
+                if not feeds:
+                    raise ValueError("Нет включённых источников")
+                router = Groq(required("GROQ_API_KEY"), DEFAULT_MODEL)
+                collect_previews(collect(feeds), state, router, telegram, admin_id)
+        return
 
     if mode == "model-test":
         articles = [demo_article()]
@@ -205,7 +225,8 @@ def execute(args):
 def main(argv=None):
     parser = argparse.ArgumentParser(description="Бот игровых новостей")
     parser.add_argument("--mode", default="demo", choices=(
-        "demo", "check-feeds", "model-test", "dry-run", "chat-id", "telegram-test", "publish"
+        "demo", "check-feeds", "model-test", "dry-run", "chat-id", "telegram-test", "publish",
+        "review-poll", "review-collect"
     ))
     parser.add_argument("--feeds", type=Path, default=ROOT / "sources.json")
     parser.add_argument("--state", type=Path, default=ROOT / ".local" / "state.json")

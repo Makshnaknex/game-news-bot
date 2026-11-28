@@ -42,6 +42,8 @@ class Article:
     url: str
     guid: str
     published: datetime
+    media_url: str = ""
+    media_type: str = ""
 
     def keys(self):
         title = " ".join(re.findall(r"[^\W_]+", self.title.casefold()))
@@ -199,7 +201,17 @@ def parse_feed(data, feed, now):
         title, summary = plain(raw_title, 240), plain(raw_summary, 900)
         if (url and len(title) >= 8 and not any(
                 INJECTION.search(value) for value in (raw_title, raw_summary, title, summary))):
-            results.append(Article(feed, title, summary, url, field(entry, "guid", "id")[:800], date))
+            media_url, media_type = "", ""
+            for node in entry.iter():
+                tag = node.tag.rsplit("}", 1)[-1].lower()
+                mime = node.get("type", "").lower()
+                candidate = node.get("url", "")
+                kind = "video" if mime.startswith("video/") else "photo" if mime.startswith("image/") else ""
+                if tag in {"enclosure", "content", "thumbnail"} and kind and candidate.startswith("https://"):
+                    if not media_type or kind == "video":
+                        media_url, media_type = candidate, kind
+            results.append(Article(feed, title, summary, url, field(entry, "guid", "id")[:800], date,
+                                   media_url, media_type))
     return results, len(entries)
 
 

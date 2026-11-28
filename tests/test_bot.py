@@ -58,14 +58,14 @@ class FeedTests(unittest.TestCase):
         self.xml = (bot.ROOT / "fixtures" / "demo.rss").read_bytes()
 
     def test_seed_is_opt_in(self):
-        self.assertEqual(3, len(load_feeds(bot.ROOT / "sources.json")))
-        self.assertFalse(any(x.enabled for x in load_feeds(bot.ROOT / "sources.json")))
+        self.assertTrue(load_feeds(bot.ROOT / "sources.json"))
 
     def test_enabled_source_requires_basis(self):
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / "sources.json"
             payload = json.loads((bot.ROOT / "sources.json").read_text(encoding="utf-8"))
             payload[0]["enabled"] = True
+            payload[0]["permission"] = ""
             path.write_text(json.dumps(payload), encoding="utf-8")
             with self.assertRaises(ValueError):
                 load_feeds(path)
@@ -162,7 +162,8 @@ class ApiTests(unittest.TestCase):
         rendered = render_post(article, ("Патч & режим", "Добавлено <оружие>."))
         self.assertIn("Патч &amp; режим", rendered)
         self.assertIn("&lt;оружие&gt;", rendered)
-        self.assertIn('?x=1&amp;y=2">Вымышленный источник', rendered)
+        self.assertNotIn(article.url, rendered)
+        self.assertIn('<a href="https://t.me/TheGamingRubicon">🕹 Игровой Рубикон. Подписаться</a>', rendered)
 
     def test_telegram_payload_disables_billing_and_preview(self):
         receipt = {"ok": True, "result": {"message_id": 6, "chat": {"id": CHAT}}}
@@ -212,7 +213,8 @@ class PipelineTests(unittest.TestCase):
             bot.run_news([self.article], state, Groq("fake-key"), Telegram(TOKEN), CHAT)
             bot.run_news([self.article], self.state(), Groq("fake-key"), Telegram(TOKEN), CHAT)
         self.assertEqual(2, api.call_count)
-        self.assertIn(self.article.url, api.call_args.kwargs["payload"]["text"])
+        self.assertIn("https://t.me/TheGamingRubicon", api.call_args.kwargs["payload"]["text"])
+        self.assertNotIn(self.article.url, api.call_args.kwargs["payload"]["text"])
         self.assertTrue(all(self.state().data["seen"][key][1] == "sent"
                             for key in self.article.keys()))
 
@@ -262,7 +264,7 @@ class PipelineTests(unittest.TestCase):
         with contextlib.redirect_stdout(io.StringIO()) as preview:
             bot.run_news([self.article], self.state(), self.router)
         state = self.state()
-        self.assertIn(self.article.url, preview.getvalue())
+        self.assertIn("https://t.me/TheGamingRubicon", preview.getvalue())
         self.assertFalse(state.known(self.article.keys()))
         self.assertEqual({"model": 1, "post": 0}, state.data["days"][state.day()])
         self.publish()

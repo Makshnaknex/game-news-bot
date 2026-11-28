@@ -22,7 +22,8 @@ class StateError(Exception):
 
 
 def empty_state():
-    return {"version": 1, "seen": {}, "days": {}, "last_model": 0, "last_post": 0}
+    return {"version": 1, "seen": {}, "days": {}, "last_model": 0, "last_post": 0,
+            "reviews": {}, "offset": 0}
 
 
 def read_state(path, required):
@@ -30,7 +31,11 @@ def read_state(path, required):
         return empty_state()
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
+        if isinstance(data, dict) and "reviews" not in data and "offset" not in data:
+            data.update(reviews={}, offset=0)
         if not isinstance(data, dict) or set(data) != set(empty_state()) or data["version"] != 1:
+            raise ValueError
+        if type(data["offset"]) is not int or data["offset"] < 0 or not isinstance(data["reviews"], dict):
             raise ValueError
         if any(type(data[field]) is not int or data[field] < 0
                for field in ("last_model", "last_post")):
@@ -133,6 +138,8 @@ class State:
                              if value[0] >= keep_seen}
         self.data["days"] = {day: counts for day, counts in self.data["days"].items()
                              if day >= keep_days}
+        self.data["reviews"] = {key: value for key, value in self.data["reviews"].items()
+                                if value.get("day", "") >= keep_seen}
 
     def known(self, keys):
         return any(key in self.data["seen"] for key in keys)
