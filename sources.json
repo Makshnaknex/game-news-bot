@@ -1,0 +1,26 @@
+[
+  {
+    "id": "stopgame",
+    "name": "StopGame",
+    "url": "https://rss.stopgame.ru/rss_news.xml",
+    "article_hosts": ["stopgame.ru", "www.stopgame.ru"],
+    "enabled": false,
+    "permission": ""
+  },
+  {
+    "id": "goha",
+    "name": "GoHa.Ru",
+    "url": "https://www.goha.ru/rss/news",
+    "article_hosts": ["goha.ru", "www.goha.ru"],
+    "enabled": false,
+    "permission": ""
+  },
+  {
+    "id": "gamingonlinux",
+    "name": "GamingOnLinux",
+    "url": "https://www.gamingonlinux.com/article_rss.php?newsonly",
+    "article_hosts": ["gamingonlinux.com", "www.gamingonlinux.com"],
+    "enabled": false,
+    "permission": ""
+  }
+]

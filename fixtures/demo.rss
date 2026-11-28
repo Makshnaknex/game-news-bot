@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>Synthetic Games News</title>
+    <link>https://example.org/</link>
+    <description>Local test input</description>
+    <item>
+      <title>Skyline Atlas receives update 1.1</title>
+      <link>https://example.org/games/skyline-atlas-11?utm_source=rss</link>
+      <guid isPermaLink="false">skyline-atlas-11</guid>
+      <pubDate>Sat, 10 Jan 2026 10:00:00 GMT</pubDate>
+      <description>Skyline Atlas has received update 1.1. The developers confirmed that it adds two traversal routes and a subtitle size setting.</description>
+    </item>
+  </channel>
+</rss>
