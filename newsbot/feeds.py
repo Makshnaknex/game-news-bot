@@ -205,7 +205,7 @@ def parse_feed(data, feed, now):
 
 def fetch_feed(feed, now):
     try:
-        data = request(feed.url, max_bytes=1_500_000)
+        data = request(feed.url, max_bytes=8_000_000)
     except ServiceError as exc:
         raise FeedError(exc.label) from None
     return parse_feed(data, feed, now)
