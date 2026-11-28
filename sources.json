@@ -29,6 +29,22 @@
     "url": "https://mmo13.ru/rss/rss.xml",
     "article_hosts": ["mmo13.ru", "www.mmo13.ru"],
     "enabled": true,
-    "permission": "https://mmo13.ru/s/rulesuseofmaterials"
+    "permission": "Разрешение пользователя как автора сайта"
+  },
+  {
+    "id": "pcgamer",
+    "name": "PC Gamer",
+    "url": "https://www.pcgamer.com/rss/",
+    "article_hosts": ["pcgamer.com", "www.pcgamer.com"],
+    "enabled": true,
+    "permission": "Разрешение на использование подтверждено пользователем"
+  },
+  {
+    "id": "gamesradar",
+    "name": "GamesRadar+",
+    "url": "https://www.gamesradar.com/feeds/articletype/news/",
+    "article_hosts": ["gamesradar.com", "www.gamesradar.com"],
+    "enabled": true,
+    "permission": "Разрешение на использование подтверждено пользователем"
   }
 ]
